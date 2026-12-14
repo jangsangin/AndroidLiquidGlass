@@ -10,6 +10,9 @@ concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -55,3 +58,13 @@ jobs:
         with:
           name: LiquidGlassCatalog-apk
           path: out/*.apk
+
+      - name: Publish APKs to the catalog-latest release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view catalog-latest >/dev/null 2>&1 || \
+            gh release create catalog-latest --prerelease --title "Liquid Glass Catalog (latest build)" \
+              --notes "GitHub Actions가 자동으로 올리는 최신 빌드" --target "$GITHUB_SHA"
+          gh release upload catalog-latest out/*.apk --clobber
