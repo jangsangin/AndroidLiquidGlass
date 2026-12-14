@@ -28,7 +28,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Build debug and release APK
-        run: ./gradlew --no-configuration-cache :androidApp:assembleDebug :androidApp:assembleRelease --stacktrace
+        run: chmod +x gradlew && ./gradlew --no-configuration-cache :androidApp:assembleDebug :androidApp:assembleRelease --stacktrace
 
       - name: Sign release APK with debug key
         run: |
